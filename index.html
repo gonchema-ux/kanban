@@ -11,6 +11,7 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  29 [kanban_movil_29.html; servidor sigue siendo Codigo_gs_movil_16.txt]: arreglada la pantalla de Personal, que salía vacía (solo "Todas" en el desplegable y ningún operario). La causa: dbPersonalDetalle llegaba del servidor pero nunca se guardaba en el móvil (faltaba declararla y recogerla al leer los datos). Ya se guarda como las demás pestañas, así que la lista y el desplegable de secciones deberían verse con tu Personal real.
   28 [kanban_movil_28.html; servidor sigue siendo Codigo_gs_movil_16.txt]: rehecha la pantalla de Personal: ahora es ver + dar de alta. Arriba un desplegable de Sección (con "Todas") que filtra la lista de número y nombre debajo; "Nuevo operario" abre un formulario con la Sección en desplegable (las que ya existen) y Nº de operario y Nombre a mano, con botón Guardar que lo manda a Google Sheets. Se han quitado los botones de editar y dar de baja desde la app: la baja se sigue haciendo a mano en Excepciones · Personal_baja, como hasta ahora (no toca el histórico).
   27 [kanban_movil_27.html; servidor Codigo_gs_movil_16.txt]: Importar desde Access ya envía de verdad (antes era solo prueba): Actual5 y Moldes_sucios se SUSTITUYEN por completo (con copia de seguridad "_copia" en el Sheets antes de sustituir) y Moldes_sucios recalcula Estado_limpieza_molde en Refer2 para todas las referencias; Refer2 solo actualiza denom2/periodicidad2/frecuencia2/ubicacion2/codi_sap2/ruta2 por referencia, sin tocar modo ni Estado_limpieza_molde, y conserva las referencias que ya no vienen en el archivo. Cada apartado admite pegar del portapapeles o elegir archivo. Antes de enviar pide confirmación (avisa si trae bastantes menos filas que las que hay hoy). Nuevo apartado de menú "Personal": alta, modificación y baja lógica (vía Excepciones · Personal_baja, sin tocar el histórico) de operarios (numero_operario, Sección, Nombre), con comprobación de número duplicado. El botón "Bloquear y salir" del menú ahora también borra toda la copia local del navegador (localStorage), no solo el PIN.
   26 [kanban_movil_26.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: PRUEBA de importación desde Access: nueva opción del menú "Importar desde Access" con dos apartados (Estado actual y Moldes sucios). Lee el txt (UTF-8 o ANSI, separador tabulador/;/,), enseña cómo interpreta cada columna, avisos y vista previa, y lo compara con lo que hay hoy en la hoja. NO envía nada al servidor todavía.
@@ -2297,7 +2298,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '28';
+        const APP_VERSION = '29';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -2338,6 +2339,7 @@
         let dbPersonal = {};
         let dbBajas = { personal: [], utillaje: [], maquina: [] };   // pestaña Excepciones: columnas *_baja (no se ofrecen en las listas de elegir)
         let dbMoldesSucios = [];    // pestaña Moldes_sucios: una fila por molde que salió de una máquina (Pendiente / Limpio)
+        let dbPersonalDetalle = [];    // pestaña Personal: una fila por operario {fila, numero, seccion, nombre} (ventana de gestión de Personal)
         let dbEstadoMoldes = {};    // Refer2, columna Estado_limpieza_molde: { referencia: 'Molde Sucio' | 'Molde Limpio' }
         let mapaEstadoMoldes = null;
         let dbBorradores = {};      // borradores guardados en Sheets: log:ID -> {modal, redactor, texto, fecha}
@@ -2761,6 +2763,7 @@
                 dbFrases = data.dbFrases || dbFrases;
                 if (data.dbBorradores) dbBorradores = parseBorradoresServidor(data.dbBorradores);
                 if (data.dbMoldesSucios) dbMoldesSucios = data.dbMoldesSucios;
+                if (data.dbPersonalDetalle) dbPersonalDetalle = data.dbPersonalDetalle;
                 if (Array.isArray(data.ordenProceso) && !ordenBloqueado()) window.__ordenServidor = data.ordenProceso.map(String);
                 if (data.dbEstadoMoldes) { dbEstadoMoldes = data.dbEstadoMoldes; mapaEstadoMoldes = null; }
                 if (data.dbBajas) { dbBajas = data.dbBajas; setsBajas = null; }
