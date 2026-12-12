@@ -11,6 +11,8 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  27 [kanban_movil_27.html; servidor Codigo_gs_movil_16.txt]: Importar desde Access ya envía de verdad (antes era solo prueba): Actual5 y Moldes_sucios se SUSTITUYEN por completo (con copia de seguridad "_copia" en el Sheets antes de sustituir) y Moldes_sucios recalcula Estado_limpieza_molde en Refer2 para todas las referencias; Refer2 solo actualiza denom2/periodicidad2/frecuencia2/ubicacion2/codi_sap2/ruta2 por referencia, sin tocar modo ni Estado_limpieza_molde, y conserva las referencias que ya no vienen en el archivo. Cada apartado admite pegar del portapapeles o elegir archivo. Antes de enviar pide confirmación (avisa si trae bastantes menos filas que las que hay hoy). Nuevo apartado de menú "Personal": alta, modificación y baja lógica (vía Excepciones · Personal_baja, sin tocar el histórico) de operarios (numero_operario, Sección, Nombre), con comprobación de número duplicado. El botón "Bloquear y salir" del menú ahora también borra toda la copia local del navegador (localStorage), no solo el PIN.
+  26 [kanban_movil_26.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: PRUEBA de importación desde Access: nueva opción del menú "Importar desde Access" con dos apartados (Estado actual y Moldes sucios). Lee el txt (UTF-8 o ANSI, separador tabulador/;/,), enseña cómo interpreta cada columna, avisos y vista previa, y lo compara con lo que hay hoy en la hoja. NO envía nada al servidor todavía.
   25 [kanban_movil_25.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: redactor de montadores (cambio de molde / matriz / intervención) por hojas, según modificaciones_m23.pdf: MOLDE en 3 hojas (1 Tipo de montaje · 2 Temperatura + estado del molde saliente · 3 Molde entrante + procesos adicionales + comentario) y MATRIZ en 2 (1 Tipo + matriz saliente · 2 matriz entrante + comentario). Botones ◀ ▶ con "n de N" y deslizar, igual que en limpieza; el comentario generado y las observaciones salen en la última hoja. La temperatura consigna va en la misma fila que Frío/Caliente.
   24 [kanban_movil_24.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: (1) redactor de limpieza: los 3 botones de Tipo de limpieza van en una sola fila y en Salir de sección la temperatura de montaje sale justo debajo de la elección, antes de los utillajes (como en la propuesta); (2) "Completar todas" oculto: ya no se ven abrirse las ventanas de cada tarea, sale una pantalla de progreso (n de N, barra y tarea actual); los avisos de la aplicación siguen saliendo por encima y, si algo falla, se para y deja abierta la ventana de esa tarea.
   23 [kanban_movil_23.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: (1) arreglo del redactor de limpieza por hojas: los puntos 1 (Tipo) y 2 (Temperatura) se quedaban visibles en todas las hojas porque su CSS (display grid !important) anulaba el ocultar de la hoja; ahora solo salen en la hoja 1 y cada punto en su hoja.
@@ -1322,6 +1324,40 @@
         .rd-strip.rd-temprow > .rd-ctl { flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-end !important; gap: 8px; }
         .rd-strip.rd-temprow .rd-chips { flex: 1.15 1 0; min-width: 0; margin-top: 0 !important; }
         .rd-strip.rd-temprow .rd-field { flex: 1 1 0; min-width: 0; margin: 0; } .rd-strip.rd-temprow .rd-field label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .rd-strip.rd-temprow .rd-field .rd-in { width: 100%; min-height: 44px; }
+        /* 26 · importar desde Access (prueba) */
+        #impAccess { position: fixed; inset: 0; z-index: 2500; background: rgba(13,35,58,.55); display: flex; align-items: stretch; justify-content: center; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+        #impAccess .ia-box { width: 100%; max-width: 560px; background: #f1f5f9; display: flex; flex-direction: column; }
+        #impAccess .ia-h { background: #0d233a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; } #impAccess .ia-h button { background: none; border: 0; color: #fff; font-size: 20px; }
+        #impAccess .ia-body { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; } #impAccess h4 { margin: 14px 0 6px; color: #0d233a; font-size: 15px; }
+        #impAccess .ia-file { display: block; text-align: center; padding: 12px; border: 2px dashed #0d233a; border-radius: 10px; background: #fff; font-weight: 700; color: #0d233a; } #impAccess .ia-file input { display: none; }
+        #impAccess .ia-b { background: #fff; border-left: 5px solid #94a3b8; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 13px; line-height: 1.4; color: #1e293b; } #impAccess .ia-b > b:first-child { display: block; margin-bottom: 4px; color: #0d233a; }
+        #impAccess .ia-ok { border-left-color: #16a34a; } #impAccess .ia-warn { border-left-color: #d97706; background: #fffbeb; } #impAccess .ia-err { border-left-color: #dc2626; background: #fef2f2; }
+        #impAccess ul { margin: 0; padding-left: 18px; } #impAccess li { margin: 3px 0; } #impAccess .ia-fn { margin-top: 8px; font-size: 12px; color: #475569; }
+        #impAccess .ia-scroll { overflow-x: auto; } #impAccess .ia-t { border-collapse: collapse; font-size: 11px; white-space: nowrap; } #impAccess .ia-t th { background: #e2e8f0; text-align: left; padding: 4px 6px; } #impAccess .ia-t td { padding: 4px 6px; border-top: 1px solid #e2e8f0; }
+        #impAccess .ia-pie { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #cbd5e1; } #impAccess .ia-pie button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #94a3b8; background: #e2e8f0; font-weight: 700; } #impAccess .ia-pie button:disabled { opacity: .5; }
+
+        /* 27 · importar (pegar + archivo) y gestión de Personal */
+        #impAccess .ia-dos { display: flex; gap: 10px; align-items: stretch; margin-top: 6px; }
+        #impAccess .ia-dos .ia-file { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 13px; }
+        #impAccess .ia-paste { flex: 1.3; display: flex; flex-direction: column; gap: 4px; }
+        #impAccess .ia-paste textarea { flex: 1; min-height: 44px; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px; font: inherit; font-size: 12px; resize: vertical; }
+        #impAccess .ia-paste button { border: 1px solid #0d233a; background: #fff; color: #0d233a; border-radius: 8px; padding: 8px; font-weight: 700; font-size: 12px; }
+        #impAccess .ia-enviar { display: block; width: 100%; margin-top: 8px; padding: 12px; border-radius: 10px; border: 0; background: #0f766e; color: #fff; font-weight: 800; }
+        #impAccess .ia-enviar:disabled { background: #94a3b8; }
+        #impAccess .ia-sep { border: 0; border-top: 2px solid #cbd5e1; margin: 18px 0 4px; }
+        #impPersonal .ia-body { padding-top: 6px; } #impPersonal h4 { margin: 14px 0 4px; color: #0d233a; }
+        .pr-nuevo { display: block; width: 100%; padding: 12px; border-radius: 10px; border: 0; background: #0f766e; color: #fff; font-weight: 800; margin-bottom: 6px; }
+        .pr-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+        .pr-row.pr-baja { opacity: .55; }
+        .pr-info b { display: block; font-size: 14px; color: #0d233a; } .pr-info span { font-size: 11px; color: #64748b; }
+        .pr-acc button { border: 1px solid #94a3b8; background: #f1f5f9; border-radius: 8px; padding: 6px 8px; margin-left: 6px; font-size: 12px; }
+        #prForm { position: fixed; inset: 0; z-index: 2600; background: rgba(13,35,58,.55); display: flex; align-items: center; justify-content: center; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+        #prForm .pr-fbox { width: 92%; max-width: 360px; background: #fff; border-radius: 12px; padding: 16px; }
+        #prForm .pr-fbox > b { display: block; font-size: 16px; color: #0d233a; margin-bottom: 10px; }
+        #prForm label { display: block; font-size: 12px; color: #475569; margin-top: 8px; }
+        #prForm input { width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; margin-top: 2px; }
+        #prForm .pr-fbtn { display: flex; gap: 8px; margin-top: 14px; } #prForm .pr-fbtn button { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #94a3b8; font-weight: 700; }
+        #prForm .pr-fbtn button:last-child { background: #0f766e; color: #fff; border: 0; }
 </style>
 </head>
 <body class="tab-limpieza">
@@ -1375,6 +1411,8 @@
         <button type="button" onclick="menuIr('abrirBuscarUbicacion()')">📍 Buscar ubicación</button>
         <button type="button" onclick="menuIr('openEstadoMaquinas()')">🏭 Estado actual de máquinas</button>
         <button type="button" onclick="menuIr('openMoldesSucios()')">🧽 Estado de moldes sucios</button>
+        <button type="button" onclick="menuIr('abrirImportAccess()')">📥 Importar desde Access</button>
+        <button type="button" onclick="menuIr('abrirGestionPersonal()')">👥 Personal</button>
         <button type="button" id="menuHistorico" onclick="menuIr('toggleHistoryView()')">📊 Histórico y filtros</button>
         <button type="button" onclick="menuIr('abrirPerf()')">⏱ Rendimiento</button>
         <button type="button" onclick="menuIr('abrirEscala()')">🔍 Tamaño de pantalla</button>
@@ -2254,7 +2292,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '25';
+        const APP_VERSION = '27';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -5238,7 +5276,7 @@ async function pinEnviar() {
         else if (!r || !r.error) { borrarPin(); mostrarPinGate('Respuesta inesperada del servidor.'); }
     } catch (e) { borrarPin(); mostrarPinGate(e.message || 'No se pudo conectar.'); }
 }
-function cerrarSesion() { borrarPin(); location.reload(); }
+function cerrarSesion() { try { localStorage.clear(); } catch (e) { } try { sessionStorage.clear(); } catch (e) { } location.reload(); }
 
 /* ===== M1g · CHIVATOS DE RENDIMIENTO (tiempos, volumen de datos y procedencia) ===== */
 const PERF = { items: [], render: {}, primerPintado: null };
@@ -6858,6 +6896,309 @@ window.rdPostRender = function (st) {
         mn.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
         mn.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 70 && Math.abs(dy) < 40 && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) rdIr(rdPagina + (dx < 0 ? 1 : -1)); }, { passive: true }); }
 };
+
+/* ===== 27 · Importar desde Access (Actual5 / Refer2 / Moldes_sucios) y gestión de Personal ===== */
+(function () {
+    const $i = id => document.getElementById(id);
+    const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const normH = v => String(v === undefined || v === null ? '' : v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const normRef = v => String(v === undefined || v === null ? '' : v).trim().replace(/\.0+$/, '').replace(/^0+(?=\d)/, '').toLowerCase();
+    const p2 = n => String(n).padStart(2, '0');
+    function fmtF(d) { return d ? p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ((d.getHours() || d.getMinutes()) ? ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) : '') : ''; }
+    function parseFecha(v) {
+        const t = String(v === undefined || v === null ? '' : v).trim(); if (!t) return null;
+        let m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (m) { const d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)); return (d.getMonth() === +m[2] - 1) ? d : null; }
+        m = t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);
+        if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); return isNaN(d) ? null : d; }
+        return null;
+    }
+    function decodificar(buf) {
+        try { return { texto: new TextDecoder('utf-8', { fatal: true }).decode(buf), cod: 'UTF-8' }; }
+        catch (e) { return { texto: new TextDecoder('windows-1252').decode(buf), cod: 'Windows-1252 (ANSI)' }; }
+    }
+    function parsear(texto) {
+        texto = texto.replace(/^\uFEFF/, '');
+        const primera = texto.split(/\r?\n/, 1)[0] || '';
+        const cuenta = { '\t': (primera.match(/\t/g) || []).length, ';': (primera.match(/;/g) || []).length, ',': (primera.match(/,/g) || []).length };
+        const sep = cuenta['\t'] >= cuenta[';'] && cuenta['\t'] >= cuenta[','] && cuenta['\t'] > 0 ? '\t' : (cuenta[';'] >= cuenta[','] ? ';' : ',');
+        const filas = []; let f = [], c = '', q = false;
+        for (let i = 0; i < texto.length; i++) {
+            const ch = texto[i];
+            if (q) { if (ch === '"') { if (texto[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+            else if (ch === '"' && c === '') q = true;
+            else if (ch === sep) { f.push(c); c = ''; }
+            else if (ch === '\n' || ch === '\r') { if (ch === '\r' && texto[i + 1] === '\n') i++; f.push(c); c = ''; if (f.some(x => x.trim() !== '')) filas.push(f); f = []; }
+            else c += ch;
+        }
+        f.push(c); if (f.some(x => x.trim() !== '')) filas.push(f);
+        const cab = (filas.shift() || []).map(normH);
+        return { sep: sep === '\t' ? 'tabulador' : (sep === ';' ? 'punto y coma' : 'coma'), cab: cab, filas: filas.map(r => { const o = {}; cab.forEach((h, k) => { o[h] = (r[k] === undefined ? '' : r[k]).trim(); }); return o; }) };
+    }
+    function tabla(cab, filas) {
+        return '<div class="ia-scroll"><table class="ia-t"><tr>' + cab.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' + filas.map(r => '<tr>' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+    }
+    function lista(arr, max) { return arr.slice(0, max).map(esc).join(' · ') + (arr.length > max ? ' … (+' + (arr.length - max) + ')' : ''); }
+    function bloque(tit, cls, html) { return '<div class="ia-b ' + cls + '"><b>' + tit + '</b>' + html + '</div>'; }
+
+    const cache = { actual5: null, refer2: null, sucios: null };   // filas ya parseadas, listas para enviar
+
+    // ---- ESTADO ACTUAL (pestaña Actual5) ----
+    function analizarActual(p) {
+        const req = ['maquina5', 'refer5'], conocidas = ['maquina5', 'denom_maq5', 'refer5', 'denom5', 'ubicacion5', 'fecha5', 'proxima5', 'tipo5', 'baja5'];
+        const falta = req.filter(h => p.cab.indexOf(h) < 0), sinCol = conocidas.filter(h => p.cab.indexOf(h) < 0), extra = p.cab.filter(h => conocidas.indexOf(h) < 0);
+        if (falta.length) return bloque('No se puede importar', 'ia-err', 'Faltan columnas obligatorias: ' + falta.join(', ') + '.');
+        const vistos = {}, dup = [], filas = []; let malFecha = 0, ceros = 0, bajas = 0; const tipos = {};
+        p.filas.forEach(r => {
+            const k = String(r.maquina5).trim(); if (vistos[k]) dup.push(k); vistos[k] = 1;
+            const fe = parseFecha(r.fecha5), pr = parseFecha(r.proxima5);
+            if (r.fecha5 && !fe) malFecha++; if (r.proxima5 && !pr) malFecha++;
+            if (String(r.refer5).trim() === '0' || r.refer5 === '') ceros++;
+            if (['1', '-1', 'verdadero', 'true', 'si', 'sí'].indexOf(String(r.baja5).trim().toLowerCase()) >= 0) bajas++;
+            const t = String(r.tipo5 || '').trim().toUpperCase(); tipos[t || '(vacío)'] = (tipos[t || '(vacío)'] || 0) + 1;
+            filas.push({ maq: k, den: r.denom_maq5, ref: String(r.refer5).trim(), denom: r.denom5, ubi: r.ubicacion5, fecha: fe, prox: pr, tipo: t, baja: r.baja5 });
+        });
+        let h = bloque('Cómo se interpreta', 'ia-ok', 'Separador: <b>' + p.sep + '</b> · ' + p.filas.length + ' filas (una por máquina).');
+        const a = [];
+        if (sinCol.length) a.push('Columnas que no vienen en el archivo (quedarían vacías): ' + sinCol.join(', '));
+        if (extra.length) a.push('Columnas desconocidas (se ignorarían): ' + extra.join(', '));
+        if (dup.length) a.push('Máquinas repetidas en el archivo: ' + lista(dup, 8));
+        if (malFecha) a.push(malFecha + ' fechas con formato no reconocido (esperado dd/mm/aaaa)');
+        a.push('Referencia 0 o vacía ("sin consigna"): ' + ceros);
+        a.push('Máquinas dadas de baja (baja5): ' + bajas);
+        a.push('Tipo de última tarea (tipo5): ' + Object.keys(tipos).map(t => t + ' ×' + tipos[t]).join(', '));
+        h += bloque('Comprobaciones', dup.length || malFecha ? 'ia-warn' : 'ia-ok', '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
+        h += bloque('Vista previa', 'ia-ok', tabla(['Máq.', 'Denom. máq.', 'Referencia', 'Denominación', 'Ubicación', 'Fecha', 'Próxima', 'Tipo', 'Baja'], filas.slice(0, 8).map(x => [x.maq, x.den, x.ref, x.denom, x.ubi, fmtF(x.fecha), fmtF(x.prox), x.tipo, x.baja])));
+        const hoy = (typeof dbActual5 !== 'undefined' && dbActual5) ? dbActual5 : [];
+        if (!hoy.length) h += bloque('Comparación con la hoja', 'ia-warn', 'La app no tiene cargada Actual5 todavía; sin comparación.');
+        else {
+            const mh = {}; hoy.forEach(x => { mh[String(x.maquina !== undefined ? x.maquina : x.maquina5).trim()] = x; });
+            const dif = [], soloArch = [], enArch = {};
+            filas.forEach(x => { enArch[x.maq] = 1; const o = mh[x.maq]; if (!o) { soloArch.push(x.maq); return; } const rh = String(o.refer5 !== undefined ? o.refer5 : o.refer).trim(); if (normRef(rh) !== normRef(x.ref)) dif.push('Máq. ' + x.maq + ': ' + rh + ' → ' + x.ref); });
+            const soloHoja = Object.keys(mh).filter(k => !enArch[k]);
+            h += bloque('Comparación con la hoja ahora (' + hoy.length + ' máquinas)', dif.length || soloArch.length || soloHoja.length ? 'ia-warn' : 'ia-ok',
+                '<ul><li>Cambiarían de referencia: <b>' + dif.length + '</b>' + (dif.length ? '<br><small>' + lista(dif, 10) + '</small>' : '') + '</li>' +
+                '<li>Solo en el archivo (se añadirían): <b>' + soloArch.length + '</b>' + (soloArch.length ? ' <small>' + lista(soloArch, 12) + '</small>' : '') + '</li>' +
+                '<li>Solo en la hoja (desaparecerían): <b>' + soloHoja.length + '</b>' + (soloHoja.length ? ' <small>' + lista(soloHoja, 12) + '</small>' : '') + '</li></ul>');
+        }
+        return h;
+    }
+
+    // ---- REFER2 ----
+    function analizarRefer2(p) {
+        const req = ['codi2'], conocidas = ['codi2', 'denom2', 'periodicidad2', 'frecuencia2', 'ubicacion2', 'codi_sap2', 'ruta2'];
+        const falta = req.filter(h => p.cab.indexOf(h) < 0);
+        if (falta.length) return bloque('No se puede importar', 'ia-err', 'Falta la columna de referencia: ' + falta.join(', ') + '.');
+        const sinCol = conocidas.filter(h => p.cab.indexOf(h) < 0), extra = p.cab.filter(h => conocidas.indexOf(h) < 0 && h !== 'modo2');
+        const vistos = {}, dup = [], filas = [], sinRef = [];
+        p.filas.forEach(r => {
+            const ref = String(r.codi2 || '').trim(); if (!ref) { sinRef.push(1); return; }
+            const k = normRef(ref); if (vistos[k]) dup.push(ref); vistos[k] = 1;
+            filas.push({ ref: ref, denom: r.denom2, peri: r.periodicidad2, frec: r.frecuencia2, ubi: r.ubicacion2, sap: r.codi_sap2, ruta: r.ruta2 });
+        });
+        let h = bloque('Cómo se interpreta', 'ia-ok', 'Separador: <b>' + p.sep + '</b> · ' + filas.length + ' referencias.<br><small>Se actualizan: denom2, periodicidad2, frecuencia2, ubicacion2, codi_sap2, ruta2 · no se tocan: modo, Estado_limpieza_molde (modo2 del archivo se ignora)</small>');
+        const a = [];
+        if (sinRef.length) a.push(sinRef.length + ' filas sin referencia (codi2), se ignoran');
+        if (sinCol.length) a.push('Columnas del archivo que no llegaron (quedarían vacías en lo nuevo): ' + sinCol.join(', '));
+        if (extra.length) a.push('Columnas desconocidas (se ignorarían): ' + extra.join(', '));
+        if (dup.length) a.push('Referencias repetidas en el archivo (se queda la última): ' + lista(dup, 8));
+        h += bloque('Comprobaciones', a.length ? 'ia-warn' : 'ia-ok', a.length ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : 'Sin avisos.');
+        h += bloque('Vista previa', 'ia-ok', tabla(['Referencia', 'Denominación', 'Periodicidad', 'Frecuencia', 'Ubicación', 'Cód. SAP', 'Ruta'], filas.slice(0, 8).map(x => [x.ref, x.denom, x.peri, x.frec, x.ubi, x.sap, x.ruta])));
+        const hoy = (typeof dbRefer2 !== 'undefined' && dbRefer2) ? dbRefer2 : [];
+        if (!hoy.length) h += bloque('Comparación con la hoja', 'ia-warn', 'La app no tiene cargado Refer2 todavía; sin comparación.');
+        else {
+            const refsHoy = {}; hoy.forEach(x => refsHoy[normRef(x.ref)] = 1);
+            const nuevas = filas.filter(x => !refsHoy[normRef(x.ref)]);
+            h += bloque('Comparación con la hoja ahora (' + hoy.length + ' referencias)', nuevas.length ? 'ia-warn' : 'ia-ok',
+                '<ul><li>Ya existen en la hoja (se actualizarían): <b>' + (filas.length - nuevas.length) + '</b></li>' +
+                '<li>Nuevas (se añadirían): <b>' + nuevas.length + '</b>' + (nuevas.length ? '<br><small>' + lista(nuevas.map(x => x.ref), 12) + '</small>' : '') + '</li>' +
+                '<li>Referencias que ya no vienen en el archivo: se dejan tal cual, no se borran.</li></ul>');
+        }
+        return h;
+    }
+
+    // ---- MOLDES SUCIOS ----
+    function analizarSucios(p) {
+        const req = ['molde', 'fecha_salida'], falta = req.filter(h => p.cab.indexOf(h) < 0);
+        if (falta.length) return bloque('No se puede importar', 'ia-err', 'Faltan columnas obligatorias: ' + falta.join(', ') + '.');
+        const mapa = [['molde', 'Referencia utillaje'], ['descripcion', 'Descripcion de molde'], ['maquina_salida', 'Maquina saliente'], ['fecha_salida', 'Fecha saliente'], ['estado', 'Estado (PENDIENTE/LIMPIO/CERRADO MANUAL)'],
+            ['fecha_limpieza', 'Fecha limpieza'], ['tipo_limpieza', 'Tipo limpieza'], ['fechador_limpieza', 'Fechador limpieza']];
+        const noUsa = ['id', 'operario_salida', 'fecha_deteccion', 'dias_pendiente'].filter(h => p.cab.indexOf(h) >= 0);
+        const desc = p.cab.filter(h => mapa.every(m => m[0] !== h) && noUsa.indexOf(h) < 0);
+        const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+        const filas = []; let malFecha = 0, estRaro = {}, pend = 0, limp = 0, manual = 0, sinRef = 0;
+        p.filas.forEach(r => {
+            const fs = parseFecha(r.fecha_salida), fl = parseFecha(r.fecha_limpieza); if (r.fecha_salida && !fs) malFecha++; if (r.fecha_limpieza && !fl) malFecha++;
+            const e0 = String(r.estado || '').trim().toUpperCase();
+            let est, tipo;
+            if (e0 === 'PENDIENTE') { est = 'Pendiente'; pend++; tipo = ''; }
+            else if (e0 === 'CERRADO MANUAL') { est = 'Limpio'; manual++; tipo = 'MANUAL'; }
+            else if (e0 === 'LIMPIO') { est = 'Limpio'; limp++; tipo = String(r.tipo_limpieza || '').trim().toUpperCase(); }
+            else { est = e0 || '(vacío)'; estRaro[est] = (estRaro[est] || 0) + 1; tipo = String(r.tipo_limpieza || '').trim().toUpperCase(); }
+            if (!String(r.molde).trim()) sinRef++;
+            let dias = ''; if (fs) { const f0 = new Date(fs); f0.setHours(0, 0, 0, 0); const fin = (est === 'Limpio' && fl) ? new Date(fl.getFullYear(), fl.getMonth(), fl.getDate()) : hoy0; dias = Math.round((fin - f0) / 86400000); }
+            filas.push({ ref: String(r.molde).trim(), desc: r.descripcion, maq: r.maquina_salida, fs: fs, est: est, fl: fl, tipo: tipo, fech: r.fechador_limpieza, dias: dias });
+        });
+        let h = bloque('Cómo se interpreta', 'ia-ok', 'Separador: <b>' + p.sep + '</b> · ' + p.filas.length + ' filas · ' + pend + ' pendientes · ' + limp + ' limpios (normal) · ' + manual + ' cerrados a mano.<br><small>' +
+            mapa.filter(m => p.cab.indexOf(m[0]) >= 0).map(m => esc(m[0]) + ' → <b>' + esc(m[1]) + '</b>').join('<br>') + '</small>' +
+            '<br><small>CERRADO MANUAL se guarda como Limpio con tipo "MANUAL". dias_pendiente no se usa: la hoja recalcula los días.</small>' +
+            (noUsa.length ? '<br><small>Sin equivalente en la hoja (no se guardan): ' + noUsa.join(', ') + '</small>' : '') + (desc.length ? '<br><small>Columnas desconocidas: ' + desc.join(', ') + '</small>' : ''));
+        const a = [];
+        if (sinRef) a.push(sinRef + ' filas sin referencia de molde (se ignoran)');
+        if (malFecha) a.push(malFecha + ' fechas con formato no reconocido (esperado dd/mm/aaaa)');
+        if (Object.keys(estRaro).length) a.push('Estados que no son PENDIENTE/LIMPIO/CERRADO MANUAL: ' + Object.keys(estRaro).join(', '));
+        h += bloque('Comprobaciones', a.length ? 'ia-warn' : 'ia-ok', a.length ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : 'Sin avisos.');
+        h += bloque('Vista previa', 'ia-ok', tabla(['Referencia', 'Descripción', 'Máq.', 'Fecha saliente', 'Estado', 'Tipo', 'F. limpieza'], filas.slice(0, 8).map(x => [x.ref, x.desc, x.maq, fmtF(x.fs), x.est, x.tipo, fmtF(x.fl)])));
+        const hoyP = (typeof dbMoldesSucios !== 'undefined' && dbMoldesSucios) ? dbMoldesSucios.filter(x => x.estado === 'Pendiente') : [];
+        const fp = {}; filas.filter(x => x.est === 'Pendiente').forEach(x => fp[normRef(x.ref)] = x.ref);
+        if (typeof dbMoldesSucios === 'undefined' || !dbMoldesSucios) h += bloque('Comparación con la hoja', 'ia-warn', 'La app no tiene cargado Moldes_sucios todavía; sin comparación.');
+        else {
+            const hp = {}; hoyP.forEach(x => hp[normRef(x.ref)] = x.ref);
+            const soloArch = Object.keys(fp).filter(k => !hp[k]).map(k => fp[k]), soloHoja = Object.keys(hp).filter(k => !fp[k]).map(k => hp[k]);
+            h += bloque('Comparación de pendientes con la hoja ahora (' + hoyP.length + ')', soloArch.length || soloHoja.length ? 'ia-warn' : 'ia-ok',
+                '<ul><li>Pendientes en los dos: <b>' + (Object.keys(fp).length - soloArch.length) + '</b></li>' +
+                '<li>Solo en el archivo (nuevos pendientes): <b>' + soloArch.length + '</b>' + (soloArch.length ? '<br><small>' + lista(soloArch, 12) + '</small>' : '') + '</li>' +
+                '<li>Solo en la hoja (pasarían a Limpio): <b>' + soloHoja.length + '</b>' + (soloHoja.length ? '<br><small>' + lista(soloHoja, 12) + '</small>' : '') + '</li></ul>');
+        }
+        return h;
+    }
+
+    const ANALIZAR = { actual5: analizarActual, refer2: analizarRefer2, sucios: analizarSucios };
+    const NOMBRES = { actual5: 'Estado actual de máquinas (Actual5)', refer2: 'Datos de Refer2', sucios: 'Moldes sucios (Moldes_sucios)' };
+    const HOY_LEN = {
+        actual5: () => (typeof dbActual5 !== 'undefined' && dbActual5) ? dbActual5.length : 0,
+        refer2: () => (typeof dbRefer2 !== 'undefined' && dbRefer2) ? dbRefer2.length : 0,
+        sucios: () => (typeof dbMoldesSucios !== 'undefined' && dbMoldesSucios) ? dbMoldesSucios.filter(x => x.estado === 'Pendiente').length : 0
+    };
+
+    function actualizarBotonEnviar(kind) { const b = $i('impBtn_' + kind); if (b) b.disabled = !(cache[kind] && cache[kind].length); }
+
+    function procesarTexto(texto, etiqueta, kind) {
+        const out = $i('impO_' + kind);
+        try {
+            const p = parsear(texto);
+            if (!p.filas.length) throw new Error('No se ha encontrado ninguna fila de datos.');
+            cache[kind] = p.filas;
+            out.innerHTML = (etiqueta ? '<div class="ia-fn">' + esc(etiqueta) + '</div>' : '') + ANALIZAR[kind](p);
+        } catch (e) { cache[kind] = null; out.innerHTML = bloque('No se pudo leer', 'ia-err', esc(e && e.message || e)); }
+        actualizarBotonEnviar(kind);
+    }
+    function leerArchivo(inp, kind) {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        $i('impO_' + kind).innerHTML = '<div class="ia-b">Leyendo ' + esc(f.name) + '…</div>';
+        f.arrayBuffer().then(buf => { const d = decodificar(buf); procesarTexto(d.texto, '📄 ' + f.name + ' · ' + Math.round(f.size / 1024 * 10) / 10 + ' KB · ' + d.cod, kind); })
+            .catch(e => { $i('impO_' + kind).innerHTML = bloque('No se pudo leer el archivo', 'ia-err', esc(e && e.message || e)); cache[kind] = null; actualizarBotonEnviar(kind); });
+    }
+    window.__impLeerPegado = function (kind) {
+        const t = ($i('impT_' + kind).value || '');
+        if (!t.trim()) { $i('impO_' + kind).innerHTML = ''; cache[kind] = null; actualizarBotonEnviar(kind); return; }
+        procesarTexto(t, '📋 Pegado del portapapeles', kind);
+    };
+
+    const MSG_ENVIO = {
+        actual5: 'Vas a SUSTITUIR POR COMPLETO el Estado actual de máquinas (Actual5)',
+        refer2: 'Vas a actualizar Refer2 (sin tocar la columna modo ni el estado de limpieza)',
+        sucios: 'Vas a SUSTITUIR POR COMPLETO Moldes sucios y recalcular el estado de limpieza en Refer2'
+    };
+    window.__impEnviar = async function (kind) {
+        const filas = cache[kind]; if (!filas || !filas.length) return;
+        const hoy = HOY_LEN[kind] ? HOY_LEN[kind]() : 0;
+        let aviso = '';
+        if (hoy > 0 && filas.length < hoy * 0.7) aviso = '\n\n⚠ Hoy hay ' + hoy + ' y el archivo trae ' + filas.length + ' (bastantes menos).';
+        const msg = MSG_ENVIO[kind] + ' con ' + filas.length + ' filas.' + aviso +
+            '\n\n¿Ya has pasado a Access las tareas hechas en el móvil? Esto no se deshace desde la app (queda una copia con "_copia" en el Sheets).\n\n¿Continuar?';
+        if (!confirm(msg)) return;
+        const btn = $i('impBtn_' + kind); const txtOrig = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+        const r = await sendApiPost({ action: 'IMPORT_SHEET', payload: { kind: kind, filas: filas } });
+        if (btn) { btn.disabled = false; btn.textContent = txtOrig; }
+        if (r && r.status === 'success') { alert('Actualizado: ' + JSON.stringify(r.resumen || {})); fetchAllData(false, true); }
+        else alert('No se pudo actualizar: ' + (r && r.message ? r.message : 'error desconocido'));
+    };
+
+    function seccionImport(kind, accept) {
+        return '<h4>' + esc(NOMBRES[kind]) + '</h4>' +
+            '<div class="ia-dos">' +
+            '<label class="ia-file">📄 Elegir archivo .txt<input type="file" id="impF_' + kind + '" accept="' + accept + '"></label>' +
+            '<div class="ia-paste"><textarea id="impT_' + kind + '" placeholder="…o pega aquí lo copiado de Access/Excel (Ctrl+V)"></textarea><button type="button" onclick="window.__impLeerPegado(\'' + kind + '\')">📋 Leer lo pegado</button></div>' +
+            '</div><div id="impO_' + kind + '"></div>' +
+            '<button type="button" id="impBtn_' + kind + '" class="ia-enviar" disabled onclick="window.__impEnviar(\'' + kind + '\')">Enviar a Google Sheets</button><hr class="ia-sep">';
+    }
+
+    window.abrirImportAccess = function () {
+        let d = $i('impAccess'); if (d) d.remove();
+        cache.actual5 = cache.refer2 = cache.sucios = null;
+        d = document.createElement('div'); d.id = 'impAccess';
+        d.innerHTML = '<div class="ia-box"><div class="ia-h"><b>📥 Importar desde Access</b><button type="button" onclick="document.getElementById(\'impAccess\').remove()" aria-label="Cerrar">✕</button></div>' +
+            '<div class="ia-body"><div class="ia-b ia-warn"><b>Antes de nada</b>Hazlo con la jornada parada (sin tareas en proceso) y después de haber pasado a Access lo que hiciste en el móvil.</div>' +
+            seccionImport('actual5', '.txt,.csv,.tsv,text/plain') +
+            seccionImport('refer2', '.txt,.csv,.tsv,text/plain') +
+            seccionImport('sucios', '.txt,.csv,.tsv,text/plain') +
+            '</div><div class="ia-pie"><button type="button" onclick="document.getElementById(\'impAccess\').remove()">Cerrar</button></div></div>';
+        document.body.appendChild(d);
+        $i('impF_actual5').onchange = function () { leerArchivo(this, 'actual5'); };
+        $i('impF_refer2').onchange = function () { leerArchivo(this, 'refer2'); };
+        $i('impF_sucios').onchange = function () { leerArchivo(this, 'sucios'); };
+    };
+
+    /* ---- Personal: alta / edición / baja lógica (vía Excepciones · Personal_baja) ---- */
+    function filaPersonalHtml(p, enBaja) {
+        return '<div class="pr-row' + (enBaja ? ' pr-baja' : '') + '">' +
+            '<div class="pr-info"><b>' + esc(p.nombre) + '</b><span>' + esc(p.seccion) + (p.numero ? ' · nº ' + esc(p.numero) : '') + (enBaja ? ' · DE BAJA' : '') + '</span></div>' +
+            '<div class="pr-acc"><button type="button" onclick="window.__prEditar(' + p.fila + ')">✏️</button>' +
+            '<button type="button" onclick="window.__prBaja(' + p.fila + ', ' + (!enBaja) + ')">' + (enBaja ? '↩️ Reactivar' : '🚫 Baja') + '</button></div></div>';
+    }
+    function pintarPersonal() {
+        const cont = $i('prLista'); if (!cont) return;
+        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
+        const bajas = (typeof dbBajas !== 'undefined' && dbBajas && dbBajas.personal) ? dbBajas.personal.map(x => String(x).trim().toLowerCase()) : [];
+        if (!detalle.length) { cont.innerHTML = '<div class="ia-b">No hay operarios en la pestaña Personal (o aún no se ha cargado).</div>'; return; }
+        const porSeccion = {}; detalle.forEach(p => { (porSeccion[p.seccion] = porSeccion[p.seccion] || []).push(p); });
+        cont.innerHTML = Object.keys(porSeccion).sort().map(s => '<h4>' + esc(s) + '</h4>' + porSeccion[s].map(p => {
+            const enBaja = bajas.indexOf(String(p.nombre).trim().toLowerCase()) >= 0 || (p.numero && bajas.indexOf(String(p.numero).trim().toLowerCase()) >= 0);
+            return filaPersonalHtml(p, enBaja);
+        }).join('')).join('');
+    }
+    window.__prEditar = function (fila) {
+        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
+        abrirFormPersonal(detalle.find(x => x.fila === fila) || null);
+    };
+    window.__prBaja = async function (fila, baja) {
+        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
+        const p = detalle.find(x => x.fila === fila); if (!p) return;
+        const valor = p.nombre || p.numero; if (!valor) return;
+        const r = await sendApiPost({ action: 'SET_PERSONAL_BAJA', payload: { valor: valor, baja: baja } });
+        if (r && r.status === 'success') { await fetchAllData(false, true); pintarPersonal(); } else alert('No se pudo guardar: ' + (r && r.message || 'error'));
+    };
+    function abrirFormPersonal(p) {
+        let d = $i('prForm'); if (d) d.remove();
+        d = document.createElement('div'); d.id = 'prForm';
+        d.innerHTML = '<div class="pr-fbox"><b>' + (p ? 'Modificar operario' : 'Nuevo operario') + '</b>' +
+            '<label>Sección<input id="prfSeccion" value="' + (p ? esc(p.seccion) : '') + '"></label>' +
+            '<label>Nombre<input id="prfNombre" value="' + (p ? esc(p.nombre) : '') + '"></label>' +
+            '<label>Nº de operario<input id="prfNumero" value="' + (p ? esc(p.numero) : '') + '"></label>' +
+            '<div class="pr-fbtn"><button type="button" onclick="document.getElementById(\'prForm\').remove()">Cancelar</button><button type="button" onclick="window.__prGuardar(' + (p ? p.fila : 'null') + ')">Guardar</button></div></div>';
+        document.body.appendChild(d);
+    }
+    window.__prGuardar = async function (fila) {
+        const seccion = $i('prfSeccion').value.trim(), nombre = $i('prfNombre').value.trim(), numero = $i('prfNumero').value.trim();
+        if (!seccion || !nombre) { alert('Sección y nombre son obligatorios.'); return; }
+        const payload = fila ? { fila: fila, seccion: seccion, nombre: nombre, numero: numero } : { seccion: seccion, nombre: nombre, numero: numero };
+        const r = await sendApiPost({ action: fila ? 'UPDATE_PERSONAL' : 'ADD_PERSONAL', payload: payload });
+        if (r && r.status === 'success') { const f = $i('prForm'); if (f) f.remove(); await fetchAllData(false, true); pintarPersonal(); }
+        else alert('No se pudo guardar: ' + (r && r.message || 'error'));
+    };
+    window.abrirFormPersonalNuevo = function () { abrirFormPersonal(null); };
+    window.abrirGestionPersonal = function () {
+        let d = $i('impPersonal'); if (d) d.remove();
+        d = document.createElement('div'); d.id = 'impPersonal';
+        d.innerHTML = '<div class="ia-box"><div class="ia-h"><b>👥 Personal</b><button type="button" onclick="document.getElementById(\'impPersonal\').remove()" aria-label="Cerrar">✕</button></div>' +
+            '<div class="ia-body"><button type="button" class="pr-nuevo" onclick="abrirFormPersonalNuevo()">➕ Nuevo operario</button><div id="prLista"></div></div>' +
+            '<div class="ia-pie"><button type="button" onclick="document.getElementById(\'impPersonal\').remove()">Cerrar</button></div></div>';
+        document.body.appendChild(d);
+        pintarPersonal();
+    };
+})();
 </script>
 </body>
 </html>
