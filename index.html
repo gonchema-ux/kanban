@@ -11,6 +11,7 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  28 [kanban_movil_28.html; servidor sigue siendo Codigo_gs_movil_16.txt]: rehecha la pantalla de Personal: ahora es ver + dar de alta. Arriba un desplegable de Sección (con "Todas") que filtra la lista de número y nombre debajo; "Nuevo operario" abre un formulario con la Sección en desplegable (las que ya existen) y Nº de operario y Nombre a mano, con botón Guardar que lo manda a Google Sheets. Se han quitado los botones de editar y dar de baja desde la app: la baja se sigue haciendo a mano en Excepciones · Personal_baja, como hasta ahora (no toca el histórico).
   27 [kanban_movil_27.html; servidor Codigo_gs_movil_16.txt]: Importar desde Access ya envía de verdad (antes era solo prueba): Actual5 y Moldes_sucios se SUSTITUYEN por completo (con copia de seguridad "_copia" en el Sheets antes de sustituir) y Moldes_sucios recalcula Estado_limpieza_molde en Refer2 para todas las referencias; Refer2 solo actualiza denom2/periodicidad2/frecuencia2/ubicacion2/codi_sap2/ruta2 por referencia, sin tocar modo ni Estado_limpieza_molde, y conserva las referencias que ya no vienen en el archivo. Cada apartado admite pegar del portapapeles o elegir archivo. Antes de enviar pide confirmación (avisa si trae bastantes menos filas que las que hay hoy). Nuevo apartado de menú "Personal": alta, modificación y baja lógica (vía Excepciones · Personal_baja, sin tocar el histórico) de operarios (numero_operario, Sección, Nombre), con comprobación de número duplicado. El botón "Bloquear y salir" del menú ahora también borra toda la copia local del navegador (localStorage), no solo el PIN.
   26 [kanban_movil_26.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: PRUEBA de importación desde Access: nueva opción del menú "Importar desde Access" con dos apartados (Estado actual y Moldes sucios). Lee el txt (UTF-8 o ANSI, separador tabulador/;/,), enseña cómo interpreta cada columna, avisos y vista previa, y lo compara con lo que hay hoy en la hoja. NO envía nada al servidor todavía.
   25 [kanban_movil_25.html; el servidor sigue siendo Codigo_gs_movil_15.txt]: redactor de montadores (cambio de molde / matriz / intervención) por hojas, según modificaciones_m23.pdf: MOLDE en 3 hojas (1 Tipo de montaje · 2 Temperatura + estado del molde saliente · 3 Molde entrante + procesos adicionales + comentario) y MATRIZ en 2 (1 Tipo + matriz saliente · 2 matriz entrante + comentario). Botones ◀ ▶ con "n de N" y deslizar, igual que en limpieza; el comentario generado y las observaciones salen en la última hoja. La temperatura consigna va en la misma fila que Frío/Caliente.
@@ -1325,19 +1326,19 @@
         .rd-strip.rd-temprow .rd-chips { flex: 1.15 1 0; min-width: 0; margin-top: 0 !important; }
         .rd-strip.rd-temprow .rd-field { flex: 1 1 0; min-width: 0; margin: 0; } .rd-strip.rd-temprow .rd-field label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .rd-strip.rd-temprow .rd-field .rd-in { width: 100%; min-height: 44px; }
         /* 26 · importar desde Access (prueba) */
-        #impAccess { position: fixed; inset: 0; z-index: 2500; background: rgba(13,35,58,.55); display: flex; align-items: stretch; justify-content: center; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
-        #impAccess .ia-box { width: 100%; max-width: 560px; background: #f1f5f9; display: flex; flex-direction: column; }
-        #impAccess .ia-h { background: #0d233a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; } #impAccess .ia-h button { background: none; border: 0; color: #fff; font-size: 20px; }
-        #impAccess .ia-body { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; } #impAccess h4 { margin: 14px 0 6px; color: #0d233a; font-size: 15px; }
-        #impAccess .ia-file { display: block; text-align: center; padding: 12px; border: 2px dashed #0d233a; border-radius: 10px; background: #fff; font-weight: 700; color: #0d233a; } #impAccess .ia-file input { display: none; }
-        #impAccess .ia-b { background: #fff; border-left: 5px solid #94a3b8; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 13px; line-height: 1.4; color: #1e293b; } #impAccess .ia-b > b:first-child { display: block; margin-bottom: 4px; color: #0d233a; }
-        #impAccess .ia-ok { border-left-color: #16a34a; } #impAccess .ia-warn { border-left-color: #d97706; background: #fffbeb; } #impAccess .ia-err { border-left-color: #dc2626; background: #fef2f2; }
-        #impAccess ul { margin: 0; padding-left: 18px; } #impAccess li { margin: 3px 0; } #impAccess .ia-fn { margin-top: 8px; font-size: 12px; color: #475569; }
-        #impAccess .ia-scroll { overflow-x: auto; } #impAccess .ia-t { border-collapse: collapse; font-size: 11px; white-space: nowrap; } #impAccess .ia-t th { background: #e2e8f0; text-align: left; padding: 4px 6px; } #impAccess .ia-t td { padding: 4px 6px; border-top: 1px solid #e2e8f0; }
-        #impAccess .ia-pie { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #cbd5e1; } #impAccess .ia-pie button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #94a3b8; background: #e2e8f0; font-weight: 700; } #impAccess .ia-pie button:disabled { opacity: .5; }
+        #impAccess, #impPersonal { position: fixed; inset: 0; z-index: 2500; background: rgba(13,35,58,.55); display: flex; align-items: stretch; justify-content: center; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+        #impAccess .ia-box, #impPersonal .ia-box { width: 100%; max-width: 560px; background: #f1f5f9; display: flex; flex-direction: column; min-width: 0; }
+        #impAccess .ia-h, #impPersonal .ia-h { background: #0d233a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; } #impAccess .ia-h button, #impPersonal .ia-h button { background: none; border: 0; color: #fff; font-size: 20px; }
+        #impAccess .ia-body, #impPersonal .ia-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; -webkit-overflow-scrolling: touch; min-width: 0; } #impAccess h4, #impPersonal h4 { margin: 14px 0 6px; color: #0d233a; font-size: 15px; }
+        #impAccess .ia-file, #impPersonal .ia-file { display: block; text-align: center; padding: 12px; border: 2px dashed #0d233a; border-radius: 10px; background: #fff; font-weight: 700; color: #0d233a; } #impAccess .ia-file input, #impPersonal .ia-file input { display: none; }
+        #impAccess .ia-b, #impPersonal .ia-b { background: #fff; border-left: 5px solid #94a3b8; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 13px; line-height: 1.4; color: #1e293b; } #impAccess .ia-b > b:first-child, #impPersonal .ia-b > b:first-child { display: block; margin-bottom: 4px; color: #0d233a; }
+        #impAccess .ia-ok, #impPersonal .ia-ok { border-left-color: #16a34a; } #impAccess .ia-warn, #impPersonal .ia-warn { border-left-color: #d97706; background: #fffbeb; } #impAccess .ia-err, #impPersonal .ia-err { border-left-color: #dc2626; background: #fef2f2; }
+        #impAccess ul, #impPersonal ul { margin: 0; padding-left: 18px; } #impAccess li, #impPersonal li { margin: 3px 0; } #impAccess .ia-fn, #impPersonal .ia-fn { margin-top: 8px; font-size: 12px; color: #475569; }
+        #impAccess .ia-scroll, #impPersonal .ia-scroll { overflow-x: auto; max-width: 100%; } #impAccess .ia-t, #impPersonal .ia-t { border-collapse: collapse; font-size: 11px; white-space: nowrap; } #impAccess .ia-t th, #impPersonal .ia-t th { background: #e2e8f0; text-align: left; padding: 4px 6px; } #impAccess .ia-t td, #impPersonal .ia-t td { padding: 4px 6px; border-top: 1px solid #e2e8f0; }
+        #impAccess .ia-pie, #impPersonal .ia-pie { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #cbd5e1; } #impAccess .ia-pie button, #impPersonal .ia-pie button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #94a3b8; background: #e2e8f0; font-weight: 700; } #impAccess .ia-pie button:disabled, #impPersonal .ia-pie button:disabled { opacity: .5; }
 
         /* 27 · importar (pegar + archivo) y gestión de Personal */
-        #impAccess .ia-dos { display: flex; gap: 10px; align-items: stretch; margin-top: 6px; }
+        #impAccess .ia-dos { display: flex; gap: 10px; align-items: stretch; margin-top: 6px; flex-wrap: wrap; }
         #impAccess .ia-dos .ia-file { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 13px; }
         #impAccess .ia-paste { flex: 1.3; display: flex; flex-direction: column; gap: 4px; }
         #impAccess .ia-paste textarea { flex: 1; min-height: 44px; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px; font: inherit; font-size: 12px; resize: vertical; }
@@ -1358,6 +1359,10 @@
         #prForm input { width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; margin-top: 2px; }
         #prForm .pr-fbtn { display: flex; gap: 8px; margin-top: 14px; } #prForm .pr-fbtn button { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #94a3b8; font-weight: 700; }
         #prForm .pr-fbtn button:last-child { background: #0f766e; color: #fff; border: 0; }
+
+        /* 28 · Personal: desplegable de sección */
+        #impPersonal .pr-sel { display: block; font-size: 12px; color: #475569; margin-bottom: 4px; }
+        #impPersonal .pr-sel select, #prForm select { width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; margin-top: 2px; background: #fff; }
 </style>
 </head>
 <body class="tab-limpieza">
@@ -2292,7 +2297,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '27';
+        const APP_VERSION = '28';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -7141,61 +7146,51 @@ window.rdPostRender = function (st) {
         $i('impF_sucios').onchange = function () { leerArchivo(this, 'sucios'); };
     };
 
-    /* ---- Personal: alta / edición / baja lógica (vía Excepciones · Personal_baja) ---- */
-    function filaPersonalHtml(p, enBaja) {
-        return '<div class="pr-row' + (enBaja ? ' pr-baja' : '') + '">' +
-            '<div class="pr-info"><b>' + esc(p.nombre) + '</b><span>' + esc(p.seccion) + (p.numero ? ' · nº ' + esc(p.numero) : '') + (enBaja ? ' · DE BAJA' : '') + '</span></div>' +
-            '<div class="pr-acc"><button type="button" onclick="window.__prEditar(' + p.fila + ')">✏️</button>' +
-            '<button type="button" onclick="window.__prBaja(' + p.fila + ', ' + (!enBaja) + ')">' + (enBaja ? '↩️ Reactivar' : '🚫 Baja') + '</button></div></div>';
+    /* ---- Personal: ver por sección y dar de alta (la baja se hace a mano en Excepciones · Personal_baja) ---- */
+    function seccionesPersonal_() {
+        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
+        const set = {}; detalle.forEach(p => { if (p.seccion) set[p.seccion] = 1; });
+        return Object.keys(set).sort();
+    }
+    function filaPersonalHtml(p) {
+        return '<div class="pr-row"><div class="pr-info"><b>' + esc(p.nombre) + '</b><span>' + (p.numero ? 'nº ' + esc(p.numero) : 'sin número') + '</span></div></div>';
     }
     function pintarPersonal() {
-        const cont = $i('prLista'); if (!cont) return;
+        const cont = $i('prLista'); const sel = $i('prSecSel'); if (!cont || !sel) return;
         const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
-        const bajas = (typeof dbBajas !== 'undefined' && dbBajas && dbBajas.personal) ? dbBajas.personal.map(x => String(x).trim().toLowerCase()) : [];
         if (!detalle.length) { cont.innerHTML = '<div class="ia-b">No hay operarios en la pestaña Personal (o aún no se ha cargado).</div>'; return; }
-        const porSeccion = {}; detalle.forEach(p => { (porSeccion[p.seccion] = porSeccion[p.seccion] || []).push(p); });
-        cont.innerHTML = Object.keys(porSeccion).sort().map(s => '<h4>' + esc(s) + '</h4>' + porSeccion[s].map(p => {
-            const enBaja = bajas.indexOf(String(p.nombre).trim().toLowerCase()) >= 0 || (p.numero && bajas.indexOf(String(p.numero).trim().toLowerCase()) >= 0);
-            return filaPersonalHtml(p, enBaja);
-        }).join('')).join('');
+        const filtrados = sel.value === '__todas__' ? detalle : detalle.filter(p => p.seccion === sel.value);
+        cont.innerHTML = filtrados.length ? filtrados.map(filaPersonalHtml).join('') : '<div class="ia-b">No hay operarios en esta sección.</div>';
     }
-    window.__prEditar = function (fila) {
-        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
-        abrirFormPersonal(detalle.find(x => x.fila === fila) || null);
-    };
-    window.__prBaja = async function (fila, baja) {
-        const detalle = (typeof dbPersonalDetalle !== 'undefined' && dbPersonalDetalle) ? dbPersonalDetalle : [];
-        const p = detalle.find(x => x.fila === fila); if (!p) return;
-        const valor = p.nombre || p.numero; if (!valor) return;
-        const r = await sendApiPost({ action: 'SET_PERSONAL_BAJA', payload: { valor: valor, baja: baja } });
-        if (r && r.status === 'success') { await fetchAllData(false, true); pintarPersonal(); } else alert('No se pudo guardar: ' + (r && r.message || 'error'));
-    };
-    function abrirFormPersonal(p) {
+    function abrirFormPersonal() {
         let d = $i('prForm'); if (d) d.remove();
+        const secciones = seccionesPersonal_(), actual = ($i('prSecSel') || {}).value || '';
         d = document.createElement('div'); d.id = 'prForm';
-        d.innerHTML = '<div class="pr-fbox"><b>' + (p ? 'Modificar operario' : 'Nuevo operario') + '</b>' +
-            '<label>Sección<input id="prfSeccion" value="' + (p ? esc(p.seccion) : '') + '"></label>' +
-            '<label>Nombre<input id="prfNombre" value="' + (p ? esc(p.nombre) : '') + '"></label>' +
-            '<label>Nº de operario<input id="prfNumero" value="' + (p ? esc(p.numero) : '') + '"></label>' +
-            '<div class="pr-fbtn"><button type="button" onclick="document.getElementById(\'prForm\').remove()">Cancelar</button><button type="button" onclick="window.__prGuardar(' + (p ? p.fila : 'null') + ')">Guardar</button></div></div>';
+        d.innerHTML = '<div class="pr-fbox"><b>Nuevo operario</b>' +
+            '<label>Sección<select id="prfSeccion">' + secciones.map(s => '<option value="' + esc(s) + '"' + (s === actual ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></label>' +
+            '<label>Nº de operario<input id="prfNumero" inputmode="numeric"></label>' +
+            '<label>Nombre<input id="prfNombre"></label>' +
+            '<div class="pr-fbtn"><button type="button" onclick="document.getElementById(\'prForm\').remove()">Cancelar</button><button type="button" onclick="window.__prGuardar()">Guardar</button></div></div>';
         document.body.appendChild(d);
     }
-    window.__prGuardar = async function (fila) {
-        const seccion = $i('prfSeccion').value.trim(), nombre = $i('prfNombre').value.trim(), numero = $i('prfNumero').value.trim();
+    window.abrirFormPersonal = abrirFormPersonal;
+    window.__prGuardar = async function () {
+        const seccion = $i('prfSeccion').value, nombre = $i('prfNombre').value.trim(), numero = $i('prfNumero').value.trim();
         if (!seccion || !nombre) { alert('Sección y nombre son obligatorios.'); return; }
-        const payload = fila ? { fila: fila, seccion: seccion, nombre: nombre, numero: numero } : { seccion: seccion, nombre: nombre, numero: numero };
-        const r = await sendApiPost({ action: fila ? 'UPDATE_PERSONAL' : 'ADD_PERSONAL', payload: payload });
+        const r = await sendApiPost({ action: 'ADD_PERSONAL', payload: { seccion: seccion, nombre: nombre, numero: numero } });
         if (r && r.status === 'success') { const f = $i('prForm'); if (f) f.remove(); await fetchAllData(false, true); pintarPersonal(); }
         else alert('No se pudo guardar: ' + (r && r.message || 'error'));
     };
-    window.abrirFormPersonalNuevo = function () { abrirFormPersonal(null); };
     window.abrirGestionPersonal = function () {
         let d = $i('impPersonal'); if (d) d.remove();
+        const secciones = seccionesPersonal_();
         d = document.createElement('div'); d.id = 'impPersonal';
         d.innerHTML = '<div class="ia-box"><div class="ia-h"><b>👥 Personal</b><button type="button" onclick="document.getElementById(\'impPersonal\').remove()" aria-label="Cerrar">✕</button></div>' +
-            '<div class="ia-body"><button type="button" class="pr-nuevo" onclick="abrirFormPersonalNuevo()">➕ Nuevo operario</button><div id="prLista"></div></div>' +
+            '<div class="ia-body"><label class="pr-sel">Sección<select id="prSecSel"><option value="__todas__">Todas</option>' + secciones.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') + '</select></label>' +
+            '<div id="prLista"></div><button type="button" class="pr-nuevo" onclick="abrirFormPersonal()">➕ Nuevo operario</button></div>' +
             '<div class="ia-pie"><button type="button" onclick="document.getElementById(\'impPersonal\').remove()">Cerrar</button></div></div>';
         document.body.appendChild(d);
+        $i('prSecSel').onchange = pintarPersonal;
         pintarPersonal();
     };
 })();
