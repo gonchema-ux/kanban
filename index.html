@@ -11,6 +11,7 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  31 [kanban_movil_31.html]: Estado de limpiezas de moldes: se puede ordenar también por Modo de limpieza (además de Máquina y Fecha), alfabéticamente, dejando al final las fichas sin modo. En cada ficha, "Máquina saliente: N" sale ahora en negrita y con la letra algo más grande.
   30 [kanban_movil_30.html]: Estado de limpiezas de moldes: la lista pasa de tabla a fichas, una por referencia, cada una con sus propias etiquetas (sin cabecera fija al hacer scroll, para no perder de vista los datos de cada ficha). Nueva columna "Modo": en Pendiente muestra el modo previsto en Refer2 (columna modo); en Limpio, el tipo de limpieza que se usó de verdad. También en Limpio ahora se ve la fecha de limpieza (antes se ocultaba en el móvil). El orden por Máquina/Fecha sigue disponible, ahora como dos botones encima de la lista en vez de cabeceras de tabla. Los indicadores de arriba, el buscador, "Ver también los limpios" y "Cambiar el estado de otro molde" no cambian.
   29 [kanban_movil_29.html; servidor sigue siendo Codigo_gs_movil_16.txt]: arreglada la pantalla de Personal, que salía vacía (solo "Todas" en el desplegable y ningún operario). La causa: dbPersonalDetalle llegaba del servidor pero nunca se guardaba en el móvil (faltaba declararla y recogerla al leer los datos). Ya se guarda como las demás pestañas, así que la lista y el desplegable de secciones deberían verse con tu Personal real.
   28 [kanban_movil_28.html; servidor sigue siendo Codigo_gs_movil_16.txt]: rehecha la pantalla de Personal: ahora es ver + dar de alta. Arriba un desplegable de Sección (con "Todas") que filtra la lista de número y nombre debajo; "Nuevo operario" abre un formulario con la Sección en desplegable (las que ya existen) y Nº de operario y Nombre a mano, con botón Guardar que lo manda a Google Sheets. Se han quitado los botones de editar y dar de baja desde la app: la baja se sigue haciendo a mano en Excepciones · Personal_baja, como hasta ahora (no toca el histórico).
@@ -1376,6 +1377,7 @@
         .sm-c-ref { font-size: 15px; color: #0d233a; }
         .sm-modo { background: #e2e8f0; color: #334155; border-radius: 10px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
         .sm-c-sub { font-size: 12px; color: #475569; margin-top: 3px; }
+        .sm-c-maq { font-weight: 700; font-size: 13.5px; color: #0d233a; }
         .sm-c-desc { font-size: 12.5px; color: #1e293b; margin-top: 3px; }
         .sm-c-estado { flex-direction: column; gap: 1px; }
         .sm-c-limp { font-size: 10.5px; color: #64748b; }
@@ -2313,7 +2315,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '30';
+        const APP_VERSION = '31';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -6106,28 +6108,30 @@ function renderMoldesSucios() {
 
     const verLimpios = document.getElementById('smVerLimpios').checked;
     const palabras = smNormTxt(document.getElementById('smBuscar').value).split(/\s+/).filter(Boolean);
-    let lista = todas.filter(f => f.estado === 'Pendiente' || verLimpios).map(f => Object.assign({}, f, { dias: f.estado === 'Pendiente' ? smDias(f.fechaSalida, hoy) : smDias(f.fechaSalida, f.fechaLimpieza) }));
+    let lista = todas.filter(f => f.estado === 'Pendiente' || verLimpios).map(f => Object.assign({}, f, { dias: f.estado === 'Pendiente' ? smDias(f.fechaSalida, hoy) : smDias(f.fechaSalida, f.fechaLimpieza), modo: f.estado === 'Pendiente' ? ((findRefer2Item(f.ref) || {}).modo || '') : (f.tipoLimpieza || '') }));
     lista = lista.filter(f => { const t = smNormTxt(f.ref + ' ' + f.desc + ' ' + f.maquina + ' ' + f.origen); return palabras.every(p => t.includes(p)); });
     lista.sort((a, b) => (a.estado === b.estado) ? (a.estado === 'Pendiente' ? a.fechaSalida - b.fechaSalida : b.fechaLimpieza - a.fechaLimpieza) : (a.estado === 'Pendiente' ? -1 : 1));
-    if (smSort && smSort.col) {   // M1l: orden elegido en el encabezado (máquina o fecha saliente); los pendientes siguen antes que los limpios
-        const num = f => { if (smSort.col === 'fecha') return Number(f.fechaSalida) || 0; const n = parseFloat(String(f.maquina).replace(/[^\d.]/g, '')); return isFinite(n) ? n : Infinity; };
-        lista.sort((a, b) => { if (a.estado !== b.estado) return a.estado === 'Pendiente' ? -1 : 1; const va = num(a), vb = num(b); if (va === vb) return 0; if (va === Infinity) return 1; if (vb === Infinity) return -1; return (va - vb) * smSort.dir; });
+    if (smSort && smSort.col) {   // M1l / 31: orden elegido (máquina, fecha o modo de limpieza); los pendientes siguen antes que los limpios
+        if (smSort.col === 'modo') {
+            lista.sort((a, b) => { if (a.estado !== b.estado) return a.estado === 'Pendiente' ? -1 : 1; const va = String(a.modo || ''), vb = String(b.modo || ''); if (!va && !vb) return 0; if (!va) return 1; if (!vb) return -1; return va.localeCompare(vb) * smSort.dir; });
+        } else {
+            const num = f => { if (smSort.col === 'fecha') return Number(f.fechaSalida) || 0; const n = parseFloat(String(f.maquina).replace(/[^\d.]/g, '')); return isFinite(n) ? n : Infinity; };
+            lista.sort((a, b) => { if (a.estado !== b.estado) return a.estado === 'Pendiente' ? -1 : 1; const va = num(a), vb = num(b); if (va === vb) return 0; if (va === Infinity) return 1; if (vb === Infinity) return -1; return (va - vb) * smSort.dir; });
+        }
     }
 
     if (!lista.length) { document.getElementById('smTabla').innerHTML = '<div class="sm-vacio">' + (palabras.length ? 'Ningún molde coincide con la búsqueda.' : '🎉 No hay moldes pendientes de limpieza.') + '</div>'; return; }
     // 30 · fichas (no tabla): cada ficha lleva sus propias etiquetas, sin cabecera fija al hacer scroll
-    let h = '<div class="sm-order">Ordenar: ' + smOrdBtn('maq', 'Máquina') + smOrdBtn('fecha', 'Fecha') + '</div>';
+    let h = '<div class="sm-order">Ordenar: ' + smOrdBtn('maq', 'Máquina') + smOrdBtn('fecha', 'Fecha') + smOrdBtn('modo', 'Modo') + '</div>';
     lista.forEach(f => {
         const esP = f.estado === 'Pendiente', refEsc = escHtml(String(f.ref)).replace(/'/g, '&#39;');
-        // Modo de limpieza: en Pendiente es el previsto en Refer2 (columna 'modo'); en Limpio es el que se usó de verdad en esa limpieza
-        const modo = esP ? ((findRefer2Item(f.ref) || {}).modo || '') : (f.tipoLimpieza || '');
-        const modoHtml = modo ? `<span class="sm-modo">Modo: ${escHtml(String(modo))}</span>` : '';
+        const modoHtml = f.modo ? `<span class="sm-modo">Modo: ${escHtml(String(f.modo))}</span>` : '';
         const estadoTxt = esP ? '<span class="sm-c-estado"><span class="chip-sucio">🧽 Pendiente</span></span>'
             : `<span class="sm-c-estado"><span class="chip-limpio">✔ Limpio</span><span class="sm-c-limp">Limpiado: ${smFecha(f.fechaLimpieza)}</span></span>`;
         h += `<div class="sm-card">
             <div class="sm-c-info" onclick="abrirRegistrosMolde('${refEsc}')" title="Ver los últimos registros de esta referencia">
                 <div class="sm-c-top"><strong class="sm-c-ref">${escHtml(formatMoldRefHistorico(f.ref))}</strong>${modoHtml}</div>
-                <div class="sm-c-sub">Máquina saliente: ${escHtml(f.maquina || '-')} · Fecha saliente: ${smFecha(f.fechaSalida)}</div>
+                <div class="sm-c-sub"><span class="sm-c-maq">Máquina saliente: ${escHtml(f.maquina || '-')}</span> · Fecha saliente: ${smFecha(f.fechaSalida)}</div>
                 <div class="sm-c-desc">Descripción: ${escHtml(f.desc || '-')}</div>
             </div>
             <div class="sm-chips2">${estadoTxt}<button type="button" class="sm-btn" onclick="abrirRegistrosMolde('${refEsc}')">🔍 Registros</button><button type="button" class="sm-btn sm-btn2" onclick="openCambiarEstadoMolde('${refEsc}')">⇄ Estado</button></div>
