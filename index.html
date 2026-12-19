@@ -11,6 +11,7 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  30 [kanban_movil_30.html]: Estado de limpiezas de moldes: la lista pasa de tabla a fichas, una por referencia, cada una con sus propias etiquetas (sin cabecera fija al hacer scroll, para no perder de vista los datos de cada ficha). Nueva columna "Modo": en Pendiente muestra el modo previsto en Refer2 (columna modo); en Limpio, el tipo de limpieza que se usó de verdad. También en Limpio ahora se ve la fecha de limpieza (antes se ocultaba en el móvil). El orden por Máquina/Fecha sigue disponible, ahora como dos botones encima de la lista en vez de cabeceras de tabla. Los indicadores de arriba, el buscador, "Ver también los limpios" y "Cambiar el estado de otro molde" no cambian.
   29 [kanban_movil_29.html; servidor sigue siendo Codigo_gs_movil_16.txt]: arreglada la pantalla de Personal, que salía vacía (solo "Todas" en el desplegable y ningún operario). La causa: dbPersonalDetalle llegaba del servidor pero nunca se guardaba en el móvil (faltaba declararla y recogerla al leer los datos). Ya se guarda como las demás pestañas, así que la lista y el desplegable de secciones deberían verse con tu Personal real.
   28 [kanban_movil_28.html; servidor sigue siendo Codigo_gs_movil_16.txt]: rehecha la pantalla de Personal: ahora es ver + dar de alta. Arriba un desplegable de Sección (con "Todas") que filtra la lista de número y nombre debajo; "Nuevo operario" abre un formulario con la Sección en desplegable (las que ya existen) y Nº de operario y Nombre a mano, con botón Guardar que lo manda a Google Sheets. Se han quitado los botones de editar y dar de baja desde la app: la baja se sigue haciendo a mano en Excepciones · Personal_baja, como hasta ahora (no toca el histórico).
   27 [kanban_movil_27.html; servidor Codigo_gs_movil_16.txt]: Importar desde Access ya envía de verdad (antes era solo prueba): Actual5 y Moldes_sucios se SUSTITUYEN por completo (con copia de seguridad "_copia" en el Sheets antes de sustituir) y Moldes_sucios recalcula Estado_limpieza_molde en Refer2 para todas las referencias; Refer2 solo actualiza denom2/periodicidad2/frecuencia2/ubicacion2/codi_sap2/ruta2 por referencia, sin tocar modo ni Estado_limpieza_molde, y conserva las referencias que ya no vienen en el archivo. Cada apartado admite pegar del portapapeles o elegir archivo. Antes de enviar pide confirmación (avisa si trae bastantes menos filas que las que hay hoy). Nuevo apartado de menú "Personal": alta, modificación y baja lógica (vía Excepciones · Personal_baja, sin tocar el histórico) de operarios (numero_operario, Sección, Nombre), con comprobación de número duplicado. El botón "Bloquear y salir" del menú ahora también borra toda la copia local del navegador (localStorage), no solo el PIN.
@@ -1364,6 +1365,20 @@
         /* 28 · Personal: desplegable de sección */
         #impPersonal .pr-sel { display: block; font-size: 12px; color: #475569; margin-bottom: 4px; }
         #impPersonal .pr-sel select, #prForm select { width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; margin-top: 2px; background: #fff; }
+
+        /* 30 · Estado de limpiezas de moldes: fichas con etiquetas propias (reemplaza la tabla) */
+        .sm-order { display: flex; gap: 8px; margin-bottom: 8px; }
+        .sm-ord-btn { flex: 1; border: 1px solid #94a3b8; background: #f1f5f9; border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; color: #334155; }
+        .sm-ord-btn.act { border-color: #1f4e79; background: #dbeafe; color: #1f4e79; }
+        .sm-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+        .sm-c-info { cursor: pointer; }
+        .sm-c-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .sm-c-ref { font-size: 15px; color: #0d233a; }
+        .sm-modo { background: #e2e8f0; color: #334155; border-radius: 10px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .sm-c-sub { font-size: 12px; color: #475569; margin-top: 3px; }
+        .sm-c-desc { font-size: 12.5px; color: #1e293b; margin-top: 3px; }
+        .sm-c-estado { flex-direction: column; gap: 1px; }
+        .sm-c-limp { font-size: 10.5px; color: #64748b; }
 </style>
 </head>
 <body class="tab-limpieza">
@@ -2298,7 +2313,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '29';
+        const APP_VERSION = '30';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -6100,17 +6115,27 @@ function renderMoldesSucios() {
     }
 
     if (!lista.length) { document.getElementById('smTabla').innerHTML = '<div class="sm-vacio">' + (palabras.length ? 'Ningún molde coincide con la búsqueda.' : '🎉 No hay moldes pendientes de limpieza.') + '</div>'; return; }
-    let h = '<table class="sm-t sm-t-m"><thead><tr><th>Referencia utillaje</th><th>Descripción del molde</th>' + smTh('maq', 'Máq. saliente') + smTh('fecha', 'Fecha saliente') + '</tr></thead><tbody>';
+    // 30 · fichas (no tabla): cada ficha lleva sus propias etiquetas, sin cabecera fija al hacer scroll
+    let h = '<div class="sm-order">Ordenar: ' + smOrdBtn('maq', 'Máquina') + smOrdBtn('fecha', 'Fecha') + '</div>';
     lista.forEach(f => {
         const esP = f.estado === 'Pendiente', refEsc = escHtml(String(f.ref)).replace(/'/g, '&#39;');
-        const estadoTxt = esP ? '<span class="chip-sucio">🧽 Pendiente</span>'
-            : `<span class="chip-limpio">✔ Limpio</span><div class="sm-sub">${escHtml(f.tipoLimpieza || '')} · ${smFecha(f.fechaLimpieza)}</div>`;
-        h += `<tr class="sm-fila sm-f1" onclick="abrirRegistrosMolde('${refEsc}')" title="Ver los últimos registros de esta referencia">
-            <td><strong>${escHtml(formatMoldRefHistorico(f.ref))}</strong></td><td>${escHtml(f.desc || '-')}</td><td>${escHtml(f.maquina || '-')}</td><td>${smFecha(f.fechaSalida)}</td></tr>
-            <tr class="sm-f2"><td colspan="4"><div class="sm-chips2">${estadoTxt}<button type="button" class="sm-btn" onclick="abrirRegistrosMolde('${refEsc}')">🔍 Registros</button><button type="button" class="sm-btn sm-btn2" onclick="openCambiarEstadoMolde('${refEsc}')">⇄ Estado</button></div></td></tr>`;
+        // Modo de limpieza: en Pendiente es el previsto en Refer2 (columna 'modo'); en Limpio es el que se usó de verdad en esa limpieza
+        const modo = esP ? ((findRefer2Item(f.ref) || {}).modo || '') : (f.tipoLimpieza || '');
+        const modoHtml = modo ? `<span class="sm-modo">Modo: ${escHtml(String(modo))}</span>` : '';
+        const estadoTxt = esP ? '<span class="sm-c-estado"><span class="chip-sucio">🧽 Pendiente</span></span>'
+            : `<span class="sm-c-estado"><span class="chip-limpio">✔ Limpio</span><span class="sm-c-limp">Limpiado: ${smFecha(f.fechaLimpieza)}</span></span>`;
+        h += `<div class="sm-card">
+            <div class="sm-c-info" onclick="abrirRegistrosMolde('${refEsc}')" title="Ver los últimos registros de esta referencia">
+                <div class="sm-c-top"><strong class="sm-c-ref">${escHtml(formatMoldRefHistorico(f.ref))}</strong>${modoHtml}</div>
+                <div class="sm-c-sub">Máquina saliente: ${escHtml(f.maquina || '-')} · Fecha saliente: ${smFecha(f.fechaSalida)}</div>
+                <div class="sm-c-desc">Descripción: ${escHtml(f.desc || '-')}</div>
+            </div>
+            <div class="sm-chips2">${estadoTxt}<button type="button" class="sm-btn" onclick="abrirRegistrosMolde('${refEsc}')">🔍 Registros</button><button type="button" class="sm-btn sm-btn2" onclick="openCambiarEstadoMolde('${refEsc}')">⇄ Estado</button></div>
+        </div>`;
     });
-    document.getElementById('smTabla').innerHTML = h + '</tbody></table>';
+    document.getElementById('smTabla').innerHTML = h;
 }
+function smOrdBtn(col, txt) { const act = smSort.col === col, fl = act ? (smSort.dir === 1 ? '▲' : '▼') : '↕'; return `<button type="button" class="sm-ord-btn${act ? ' act' : ''}" onclick="smOrdenar('${col}')">${txt} ${fl}</button>`; }
 
 /* ---- Ventana con los registros de una referencia (10 en 10) ---- */
 function abrirRegistrosMolde(ref) { smRegRef = String(ref); smRegN = 10; renderRegistrosMolde(); openModal('suciosRegModal'); cargarRegistrosRef(ref); }
