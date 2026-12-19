@@ -11,6 +11,7 @@
   (se muestra en la cabecera y en el título del navegador).
 
   LOG DE CAMBIOS (el más reciente primero)
+  32 [kanban_movil_32.html]: Estado de limpiezas de moldes: ahora toda la cabecera (los 5 indicadores, el buscador, "ver también los limpios", "cambiar el estado de otro molde" y "Ordenar") se queda fija arriba; solo la lista de fichas de abajo hace scroll.
   31 [kanban_movil_31.html]: Estado de limpiezas de moldes: se puede ordenar también por Modo de limpieza (además de Máquina y Fecha), alfabéticamente, dejando al final las fichas sin modo. En cada ficha, "Máquina saliente: N" sale ahora en negrita y con la letra algo más grande.
   30 [kanban_movil_30.html]: Estado de limpiezas de moldes: la lista pasa de tabla a fichas, una por referencia, cada una con sus propias etiquetas (sin cabecera fija al hacer scroll, para no perder de vista los datos de cada ficha). Nueva columna "Modo": en Pendiente muestra el modo previsto en Refer2 (columna modo); en Limpio, el tipo de limpieza que se usó de verdad. También en Limpio ahora se ve la fecha de limpieza (antes se ocultaba en el móvil). El orden por Máquina/Fecha sigue disponible, ahora como dos botones encima de la lista en vez de cabeceras de tabla. Los indicadores de arriba, el buscador, "Ver también los limpios" y "Cambiar el estado de otro molde" no cambian.
   29 [kanban_movil_29.html; servidor sigue siendo Codigo_gs_movil_16.txt]: arreglada la pantalla de Personal, que salía vacía (solo "Todas" en el desplegable y ningún operario). La causa: dbPersonalDetalle llegaba del servidor pero nunca se guardaba en el móvil (faltaba declararla y recogerla al leer los datos). Ya se guarda como las demás pestañas, así que la lista y el desplegable de secciones deberían verse con tu Personal real.
@@ -1381,6 +1382,11 @@
         .sm-c-desc { font-size: 12.5px; color: #1e293b; margin-top: 3px; }
         .sm-c-estado { flex-direction: column; gap: 1px; }
         .sm-c-limp { font-size: 10.5px; color: #64748b; }
+
+        /* 32 · Estado de limpiezas de moldes: cabecera fija (KPIs, buscador, ordenar) y solo la lista de fichas hace scroll */
+        #suciosModal .modal-content.sm-modal { display: flex; flex-direction: column; overflow: hidden; }
+        #suciosModal .sm-head, #suciosModal .sm-kpis, #suciosModal .sm-tools, #suciosModal .sm-order { flex: 0 0 auto; }
+        #suciosModal #smTabla { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 </style>
 </head>
 <body class="tab-limpieza">
@@ -2258,6 +2264,7 @@
                 <label><input type="checkbox" id="smVerLimpios" onchange="renderMoldesSucios()"> Ver también los limpios (últimos 60 días)</label>
                 <span class="sm-otro"><input type="text" id="smOtroRef" placeholder="Referencia"><button type="button" class="sm-btn sm-btn2" onclick="abrirCambioOtroMolde()">⇄ Cambiar el estado de otro molde</button></span>
             </div>
+            <div id="smOrder"></div>
             <div id="smTabla"></div>
         </div>
     </div>
@@ -2315,7 +2322,7 @@
            ==================================================================== */
 
         // VERSIÓN de la aplicación. Se muestra en la cabecera y en el título. Subirla en cada cambio.
-        const APP_VERSION = '31';
+        const APP_VERSION = '32';
 
         // INTERRUPTOR "Reabrir": si es true se muestra el botón Reabrir en las tarjetas Completado OK
         // (y se pueden arrastrar). Está en false: una tarea acabada no se reabre; se crea una nueva
@@ -6120,9 +6127,11 @@ function renderMoldesSucios() {
         }
     }
 
+    // 32 · la cabecera (KPIs, buscador, "ver limpios", "cambiar otro molde" y "ordenar") no se mueve; solo la lista de fichas hace scroll
+    document.getElementById('smOrder').innerHTML = 'Ordenar: ' + smOrdBtn('maq', 'Máquina') + smOrdBtn('fecha', 'Fecha') + smOrdBtn('modo', 'Modo');
     if (!lista.length) { document.getElementById('smTabla').innerHTML = '<div class="sm-vacio">' + (palabras.length ? 'Ningún molde coincide con la búsqueda.' : '🎉 No hay moldes pendientes de limpieza.') + '</div>'; return; }
-    // 30 · fichas (no tabla): cada ficha lleva sus propias etiquetas, sin cabecera fija al hacer scroll
-    let h = '<div class="sm-order">Ordenar: ' + smOrdBtn('maq', 'Máquina') + smOrdBtn('fecha', 'Fecha') + smOrdBtn('modo', 'Modo') + '</div>';
+    // 30 · fichas (no tabla): cada ficha lleva sus propias etiquetas, sin cabecera de columnas fija al hacer scroll
+    let h = '';
     lista.forEach(f => {
         const esP = f.estado === 'Pendiente', refEsc = escHtml(String(f.ref)).replace(/'/g, '&#39;');
         const modoHtml = f.modo ? `<span class="sm-modo">Modo: ${escHtml(String(f.modo))}</span>` : '';
